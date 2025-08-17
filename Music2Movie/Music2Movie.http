@@ -1,0 +1,6 @@
+@Music2Movie_HostAddress = http://localhost:5274
+
+GET {{Music2Movie_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
