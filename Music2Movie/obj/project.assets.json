@@ -80,11 +80,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/kuzeycaliskan/Desktop/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
+      "projectUniqueName": "/Users/kuzeycaliskan/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
       "projectName": "Music2Movie",
-      "projectPath": "/Users/kuzeycaliskan/Desktop/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
+      "projectPath": "/Users/kuzeycaliskan/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
       "packagesPath": "/Users/kuzeycaliskan/.nuget/packages/",
-      "outputPath": "/Users/kuzeycaliskan/Desktop/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/obj/",
+      "outputPath": "/Users/kuzeycaliskan/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/kuzeycaliskan/.nuget/NuGet/NuGet.Config"

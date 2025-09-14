@@ -3,14 +3,25 @@ using System.Collections.Generic;
 
 namespace Music2Movie.Models;
 
-// Bu dosya, Spotify API'sinden gelen sayfalama yapısını temsil eden
-// genel (generic) bir sınıf içerir. Bu sayede çalma listeleri, şarkılar,
-// albümler gibi birçok farklı türde veri için tekrar tekrar kullanılabilir.
-
 public class SpotifyPagingObject<T>
 {
+    [JsonPropertyName("href")]
+    public string? Href { get; set; }
+
     [JsonPropertyName("items")]
     public List<T> Items { get; set; }
+
+    [JsonPropertyName("limit")]
+    public int Limit { get; set; }
+
+    [JsonPropertyName("next")]
+    public string? Next { get; set; } // The URL for the next page of items.
+
+    [JsonPropertyName("offset")]
+    public int Offset { get; set; }
+
+    [JsonPropertyName("previous")]
+    public string? Previous { get; set; }
 
     [JsonPropertyName("total")]
     public int Total { get; set; }

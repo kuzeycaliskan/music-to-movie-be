@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Music2Movie")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+38937d4434c07780380fc40947a0b2afb7f7c291")]
 [assembly: System.Reflection.AssemblyProductAttribute("Music2Movie")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Music2Movie")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

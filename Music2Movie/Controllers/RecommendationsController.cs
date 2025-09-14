@@ -5,7 +5,7 @@ using Music2Movie.Services;
 namespace Music2Movie.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/recommendations")]
 public class RecommendationsController(IMovieRecommendationService recommendationService) : ControllerBase
 {
     [HttpGet]

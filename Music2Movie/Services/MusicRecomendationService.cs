@@ -44,11 +44,9 @@ public class MovieRecommendationService : IMovieRecommendationService
     private async Task<List<MovieRecommendation>> GetRecommendationsFromMLModel(string genre)
     {
         var requestUrl = $"{_recommenderApiUrl}/recommend?genre={Uri.EscapeDataString(genre)}";
-        
         try
         {
             var response = await _httpClient.GetAsync(requestUrl);
-
             if (!response.IsSuccessStatusCode)
             {
                 // Python servisinden bir hata geldiyse, bunu logla ve boş dön.
@@ -59,7 +57,9 @@ public class MovieRecommendationService : IMovieRecommendationService
 
             var json = await response.Content.ReadAsStringAsync();
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var tempRecommendations = JsonSerializer.Deserialize<List<PythonMovieRecommendation>>(json, options);
+            var tempRecommendations = JsonSerializer.Deserialize<List<PythonMovieRecommendation>>(json, options);;
+            // System.Console.WriteLine($"--- RECOMMENDATION Response---");
+            // System.Console.WriteLine($"Generating recommendations url for genre {JsonSerializer.Serialize(tempRecommendations)}");
 
             return tempRecommendations?.Select(t => new MovieRecommendation
             {

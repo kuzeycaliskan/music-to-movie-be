@@ -20,7 +20,13 @@ public class MusicAnalysisService : IMusicAnalysisService
         var playlistsResponse = await _spotifyApiService.GetUserPlaylistsAsync(accessToken);
         if (playlistsResponse?.Items == null || !playlistsResponse.Items.Any()) 
         {
-            return null;
+            return new AnalysisResult
+            {
+                DominantGenre = "unknown",
+                SourcePlaylists = new List<Playlist>(), // Return empty list
+                TotalTracksAnalyzed = 0,
+                UniqueArtistCount = 0
+            };
         }
 
         var topPlaylists = playlistsResponse.Items
@@ -30,7 +36,10 @@ public class MusicAnalysisService : IMusicAnalysisService
 
         var allArtistIds = new HashSet<string>();
         int totalTracksAnalyzed = 0;
-
+        
+        //list for storing all tracks
+        var allTracksAnalyzed = new List<Track>();
+        
         foreach (var playlist in topPlaylists)
         {
             var tracksResponse = await _spotifyApiService.GetPlaylistTracksAsync(playlist.Id, accessToken);
@@ -38,6 +47,15 @@ public class MusicAnalysisService : IMusicAnalysisService
 
             totalTracksAnalyzed += tracksResponse.Items.Count;
 
+            //adding the tracks to the list
+            foreach(var playlistTrack in tracksResponse.Items)
+            {
+                if (playlistTrack.Track != null)
+                {
+                    allTracksAnalyzed.Add(playlistTrack.Track);
+                }
+            }
+            
             foreach (var playlistTrack in tracksResponse.Items)
             {
                 if (playlistTrack.Track?.Artists != null)
@@ -52,13 +70,24 @@ public class MusicAnalysisService : IMusicAnalysisService
         
         var dominantGenre = await GetDominantGenreForArtists(allArtistIds.ToList(), accessToken);
 
+        var uniqueArtists = allArtistIds
+            .Select(id => _artistCache.TryGetValue(id, out var artist) ? new ArtistSimple
+            {
+                Id = artist.Id, 
+                Name = artist.Name,
+                Images = artist.Images?.Select(img => new ArtistImage { Url = img.Url}).ToList()
+            } : null)
+            .Where(a => a != null)
+            .ToList();
+
         return new AnalysisResult
         {
             DominantGenre = dominantGenre,
             SourcePlaylists = topPlaylists,
-            SourceTracks = null, // Bu analizde bu alan boş.
+            SourceTracks = allTracksAnalyzed,
             UniqueArtistCount = allArtistIds.Count,
-            TotalTracksAnalyzed = totalTracksAnalyzed
+            TotalTracksAnalyzed = totalTracksAnalyzed,
+            UniqueArtists = uniqueArtists!
         };
     }
 
@@ -91,13 +120,26 @@ public class MusicAnalysisService : IMusicAnalysisService
 
         var dominantGenre = await GetDominantGenreForArtists(allArtistIds.ToList(), accessToken);
 
+        var uniqueArtists = allArtistIds
+            .Select(id => _artistCache.TryGetValue(id, out var artist) 
+                ? new ArtistSimple 
+                { 
+                    Id = artist.Id, 
+                    Name = artist.Name,
+                    Images = artist.Images?.Select(img => new ArtistImage { Url = img.Url }).ToList()
+                } 
+                : null)
+            .Where(a => a != null)
+            .ToList();
+
         return new AnalysisResult
         {
             DominantGenre = dominantGenre,
             SourcePlaylists = null,
             SourceTracks = allTracksInQueue,
             UniqueArtistCount = allArtistIds.Count,
-            TotalTracksAnalyzed = allTracksInQueue.Count
+            TotalTracksAnalyzed = allTracksInQueue.Count,
+            UniqueArtists = uniqueArtists!
         };
     }
 

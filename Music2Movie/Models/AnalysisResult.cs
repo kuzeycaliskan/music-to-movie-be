@@ -16,7 +16,7 @@ public class AnalysisResult
     /// <summary>
     /// Analizde kullanılan, en çok şarkıya sahip ilk 3 çalma listesi.
     /// </summary>
-    public List<Playlist> SourcePlaylists { get; set; }
+    public List<Playlist>? SourcePlaylists { get; set; }
 
     // YENİ ÖZELLİK: Bu, şarkı sırası analizinde doldurulacak.
     public List<Track>? SourceTracks { get; set; }
@@ -30,4 +30,8 @@ public class AnalysisResult
     /// Analiz sırasında incelenen toplam şarkı sayısı.
     /// </summary>
     public int TotalTracksAnalyzed { get; set; }
+    
+    // This will hold the actual list of artists found.
+    public List<ArtistSimple>? UniqueArtists { get; set; } 
+
 }

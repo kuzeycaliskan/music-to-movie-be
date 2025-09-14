@@ -13,6 +13,19 @@ public class ArtistSimple
 
     [JsonPropertyName("name")]
     public string Name { get; set; }
+    
+    [JsonPropertyName("images")]
+    public List<ArtistImage>? Images { get; set; } 
+}
+
+public class ArtistImage
+{
+    [JsonPropertyName("url")]
+    public string? Url { get; set; } // Nullable yapalım
+    [JsonPropertyName("height")]
+    public int? Height { get; set; }
+    [JsonPropertyName("width")]
+    public int? Width { get; set; }
 }
 
 // Bir çalma listesinden gelen her bir şarkı objesi.

@@ -27,7 +27,6 @@ public class SpotifyApiService : ISpotifyApiService
         {
             var errorContent = await response.Content.ReadAsStringAsync();
             System.Console.WriteLine($"--- SPOTIFY /me HATASI ---: {errorContent}");
-            return null;
         }
 
         var json = await response.Content.ReadAsStringAsync();
@@ -46,21 +45,52 @@ public class SpotifyApiService : ISpotifyApiService
         return JsonSerializer.Deserialize<SpotifyPagingObject<Playlist>>(json);
     }
 
+// Services/SpotifyApiService.cs
+
     public async Task<SpotifyPagingObject<PlaylistTrack>?> GetPlaylistTracksAsync(string playlistId, string accessToken)
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/playlists/{playlistId}/tracks?limit=100");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        var allTracks = new List<PlaylistTrack>();
+        var nextUrl = $"https://api.spotify.com/v1/playlists/{playlistId}/tracks?limit=100";
+        int pageCounter = 1;
 
-        var response = await _httpClient.SendAsync(request);
-        if (!response.IsSuccessStatusCode)
+        Console.WriteLine($"--- BAŞLANGIÇ: '{playlistId}' ID'li playlist için şarkılar çekiliyor ---");
+
+        while (!string.IsNullOrEmpty(nextUrl))
         {
-            var errorContent = await response.Content.ReadAsStringAsync();
-            System.Console.WriteLine($"--- SPOTIFY /tracks HATASI ---: {errorContent}");
-            return null;
+            // --- YENİ LOGLAMA ---
+            Console.WriteLine($"===> Sayfa {pageCounter}: İstek atılıyor -> {nextUrl}");
+
+            var request = new HttpRequestMessage(HttpMethod.Get, nextUrl);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            var response = await _httpClient.SendAsync(request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"!!! HATA: Sayfa {pageCounter} çekilemedi. Döngü durduruluyor.");
+                break; 
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var page = JsonSerializer.Deserialize<SpotifyPagingObject<PlaylistTrack>>(json);
+
+            if (page?.Items != null)
+            {
+                allTracks.AddRange(page.Items);
+                // --- YENİ LOGLAMA ---
+                Console.WriteLine($"<=== Sayfa {pageCounter}: {page.Items.Count} şarkı eklendi. Toplam: {allTracks.Count}");
+            }
+
+            nextUrl = page?.Next; 
+            pageCounter++;
         }
 
-        var json = await response.Content.ReadAsStringAsync();
-        return JsonSerializer.Deserialize<SpotifyPagingObject<PlaylistTrack>>(json);
+        Console.WriteLine($"--- BİTTİ: '{playlistId}' ID'li playlist için toplam {allTracks.Count} şarkı çekildi ---");
+
+        return new SpotifyPagingObject<PlaylistTrack>
+        {
+            Items = allTracks,
+            Total = allTracks.Count
+        };
     }
 
     public async Task<List<Artist>?> GetSeveralArtistsAsync(List<string> artistIds, string accessToken)
@@ -69,23 +99,43 @@ public class SpotifyApiService : ISpotifyApiService
         {
             return new List<Artist>();
         }
-        
-        var idsToRequest = string.Join(",", artistIds.Take(50));
-        
-        var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/artists?ids={idsToRequest}");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+    
+        var allArtists = new List<Artist>();
+        const int batchSize = 50; // Spotify API limit
 
-        var response = await _httpClient.SendAsync(request);
-        if (!response.IsSuccessStatusCode)
+        // We process the artist IDs in chunks of 50.
+        for (int i = 0; i < artistIds.Count; i += batchSize)
         {
-            var errorContent = await response.Content.ReadAsStringAsync();
-            System.Console.WriteLine($"--- SPOTIFY /artists HATASI ---: {errorContent}");
-            return null;
+            // Take a batch of up to 50 artist IDs.
+            var currentBatchIds = artistIds.Skip(i).Take(batchSize).ToList();
+            if (!currentBatchIds.Any()) continue;
+
+            var idsToRequest = string.Join(",", currentBatchIds);
+        
+            var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.spotify.com/v1/artists?ids={idsToRequest}");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            var response = await _httpClient.SendAsync(request);
+        
+            // If any batch fails, we can either stop or just skip it.
+            // For robustness, we'll log the error and continue with the next batch.
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                System.Console.WriteLine($"--- SPOTIFY /artists BATCH ERROR ---: {errorContent}");
+                continue; // Skip this failed batch
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var artistsResponse = JsonSerializer.Deserialize<ArtistsResponse>(json);
+        
+            if (artistsResponse?.Artists != null)
+            {
+                allArtists.AddRange(artistsResponse.Artists);
+            }
         }
 
-        var json = await response.Content.ReadAsStringAsync();
-        var artistsResponse = JsonSerializer.Deserialize<ArtistsResponse>(json);
-        return artistsResponse?.Artists;
+        return allArtists;
     }
     
     public async Task<UserQueue?> GetUserQueueAsync(string accessToken)

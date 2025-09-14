@@ -1,0 +1,1 @@
+kuzeycaliskan@192 ~ % ngrok start --all --config ~/ngrok.yml

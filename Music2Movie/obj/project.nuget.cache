@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "9Nu3xizDOxc=",
+  "dgSpecHash": "cWH2mtur+qA=",
   "success": true,
-  "projectFilePath": "/Users/kuzeycaliskan/Desktop/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
+  "projectFilePath": "/Users/kuzeycaliskan/GitHub_Projects/Rider/Music2MovieAPI/Music2Movie/Music2Movie/Music2Movie.csproj",
   "expectedPackageFiles": [
     "/Users/kuzeycaliskan/.nuget/packages/microsoft.aspnetcore.openapi/9.0.6/microsoft.aspnetcore.openapi.9.0.6.nupkg.sha512",
     "/Users/kuzeycaliskan/.nuget/packages/microsoft.openapi/1.6.17/microsoft.openapi.1.6.17.nupkg.sha512"

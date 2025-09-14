@@ -5,7 +5,7 @@ using Music2Movie.Services;
 namespace Music2Movie.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/analysis")]
 public class AnalysisController : ControllerBase
 {
     private readonly IMusicAnalysisService _musicAnalysisService;
@@ -24,7 +24,6 @@ public class AnalysisController : ControllerBase
         }
         var accessToken = authorization.Substring("Bearer ".Length).Trim();
         
-        // GÜNCELLEME: Doğru metod adı çağrılıyor.
         var result = await _musicAnalysisService.PerformPlaylistAnalysisAsync(accessToken);
 
         if (result == null)
